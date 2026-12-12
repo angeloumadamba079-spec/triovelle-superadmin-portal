@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRIOVELLE | Login</title>
+
+    <link rel="stylesheet" href="design/style.css">
+</head>
+<body class="login-body">
+
+    <main class="login-container">
+
+        <!-- LEFT SIDE -->
+        <section class="login-intro">
+            <div class="org-brand">
+                <img src="design/triovelle-emblem.png" alt="TRIOVELLE Holdings Corporation" class="org-brand-icon-img">
+                <div class="org-brand-text">
+                    <strong>TRIOVELLE</strong>
+                    <small>HOLDINGS CORPORATION</small>
+                </div>
+            </div>
+
+            <div class="intro-content">
+                <p class="eyebrow">CENTRALIZED MANAGEMENT</p>
+
+                <h1>Three businesses.<br>One clear view.</h1>
+
+                <p class="intro-description">
+                    Securely monitor organizations, manage access,
+                    and turn business data into better decisions.
+                </p>
+
+                <div class="business-list">
+                    <div class="business-item">
+                        <span>GBC</span>
+                        <div>
+                            <strong>Glowelle Beauty &amp; Care</strong>
+                            <small>Beauty Products</small>
+                        </div>
+                    </div>
+
+                    <div class="business-item">
+                        <span>SSF</span>
+                        <div>
+                            <strong>Sariwa Seafoods</strong>
+                            <small>Fresh Seafood Products</small>
+                        </div>
+                    </div>
+
+                    <div class="business-item">
+                        <span>KBT</span>
+                        <div>
+                            <strong>KantoBites</strong>
+                            <small>Street Food Products</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <p class="copyright">
+                © 2026 TRIOVELLE Holdings Corporation
+            </p>
+        </section>
+
+        <!-- RIGHT SIDE -->
+        <section class="login-form-section">
+
+            <form id="loginForm" class="login-form">
+
+                <p class="eyebrow">WELCOME BACK</p>
+
+                <h1>Sign in to your account</h1>
+
+                <p class="form-description">
+                    Enter your credentials to access the administration portal.
+                </p>
+
+                <label for="email">Email address</label>
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Enter your email"
+                    autocomplete="username"
+                    required
+                >
+
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <p id="loginMessage" class="login-message" role="alert"></p>
+
+                <button type="submit" id="loginButton" class="primary-button">
+                    Sign in <span>›</span>
+                </button>
+
+                <p class="auth-switch" style="text-align: center; font-size: 13px; color: #5b6470; margin: 16px 0 6px;">
+                    Don't have an account? <a href="registration.html" style="color: #ad4b28; font-weight: 600; text-decoration: none;">Create an account</a>
+                </p>
+
+                <p class="secure-note">
+                    Protected by secure role-based access
+                </p>
+
+            </form>
+        </section>
+
+    </main>
+
+    <script type="module" src="js/auth.js"></script>
+
+</body>
+</html>

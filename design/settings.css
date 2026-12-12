@@ -1,0 +1,29 @@
+.settings-page .settings-section > p {
+    color: var(--org-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.settings-page .settings-section > a {
+    display: inline-block;
+    margin-top: 12px;
+    color: var(--org-terracotta);
+    font-size: 13px;
+}
+
+.settings-page .corporation-banner-wrap {
+    margin: 14px 0 18px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #e5e7eb;
+    background: #f9fafb;
+    width: 100%;
+}
+
+.settings-page #corporationBannerImg {
+    display: block;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    object-fit: contain !important;
+}

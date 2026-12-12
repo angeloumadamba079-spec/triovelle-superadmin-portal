@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | TRIOVELLE Holdings Corporation</title>
+    <link rel="stylesheet" href="design/registration.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+<div class="auth-split">
+    <!-- LEFT BRANDING PANEL -->
+    <section class="auth-left">
+        <div class="auth-brand">
+            <img src="design/triovelle-logo.png" alt="TRIOVELLE Logo" class="auth-logo">
+            <div class="auth-brand-text">
+                <strong>TRIOVELLE</strong>
+                <small>HOLDINGS CORPORATION</small>
+            </div>
+        </div>
+
+        <div class="auth-hero">
+            <span class="auth-kicker">CENTRALIZED MANAGEMENT</span>
+            <h1>Three businesses.<br>One clear view.</h1>
+            <p>Securely monitor organizations, manage access, and turn business data into better decisions.</p>
+
+            <div class="auth-orgs">
+                <div class="auth-org-item">
+                    <span class="auth-org-badge">GBC</span>
+                    <div>
+                        <strong>Glowelle Beauty &amp; Care</strong>
+                        <small>Beauty Products</small>
+                    </div>
+                </div>
+
+                <div class="auth-org-item">
+                    <span class="auth-org-badge">SSF</span>
+                    <div>
+                        <strong>Sariwa Seafoods</strong>
+                        <small>Fresh Seafood Products</small>
+                    </div>
+                </div>
+
+                <div class="auth-org-item">
+                    <span class="auth-org-badge">KBT</span>
+                    <div>
+                        <strong>KantoBites</strong>
+                        <small>Street Food Products</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="auth-footer">
+            &copy; 2026 TRIOVELLE Holdings Corporation
+        </footer>
+    </section>
+
+    <!-- RIGHT REGISTRATION FORM PANEL -->
+    <main class="auth-right">
+        <div class="auth-form-box">
+            <span class="auth-eyebrow">GET STARTED</span>
+            <h2>Create your account</h2>
+            <p class="auth-subtitle">Register an authorized administrator account for the portal.</p>
+
+            <div id="registerMessage" class="auth-message" role="alert" hidden></div>
+
+            <form id="registerForm" class="auth-form">
+                <div class="auth-field">
+                    <label for="fullName">Full name</label>
+                    <input type="text" id="fullName" placeholder="e.g. Angelou Madamba" required>
+                </div>
+
+                <div class="auth-field">
+                    <label for="email">Email address</label>
+                    <input type="email" id="email" placeholder="Enter your email" required>
+                </div>
+
+                <div class="auth-field">
+                    <label for="password">Password</label>
+                    <div class="auth-password-wrap">
+                        <input type="password" id="password" placeholder="Create a password (min. 8 characters)" minlength="8" required>
+                        <button type="button" class="auth-toggle-pw" data-target="password" aria-label="Show password">
+                            <i data-lucide="eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="auth-field">
+                    <label for="confirmPassword">Confirm password</label>
+                    <div class="auth-password-wrap">
+                        <input type="password" id="confirmPassword" placeholder="Re-enter your password" minlength="8" required>
+                        <button type="button" class="auth-toggle-pw" data-target="confirmPassword" aria-label="Show password">
+                            <i data-lucide="eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" id="registerButton" class="auth-submit">
+                    Create Account &rsaquo;
+                </button>
+            </form>
+
+            <p class="auth-switch">
+                Already have an account? <a href="index.html">Sign in</a>
+            </p>
+            <p class="auth-security-note">Protected by secure role-based access</p>
+        </div>
+    </main>
+</div>
+
+<script type="module" src="js/registration.js"></script>
+</body>
+</html>

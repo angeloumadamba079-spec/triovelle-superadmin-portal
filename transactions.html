@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transactions | TRIOVELLE</title>
+    <link rel="stylesheet" href="design/style.css">
+    <link rel="stylesheet" href="design/organizations.css">
+    <link rel="stylesheet" href="design/modules.css">
+    <link rel="stylesheet" href="design/transactions.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="transactions-page">
+<div class="org-layout">
+    <aside class="org-sidebar">
+        <div class="org-brand">
+            <img src="design/triovelle-logo.png" alt="TRIOVELLE Logo" class="org-brand-icon-img">
+            <div class="org-brand-text">
+                <strong>TRIOVELLE</strong>
+                <small>HOLDINGS CORPORATION</small>
+            </div>
+        </div>
+        <div class="org-nav-label">SUPER ADMIN PORTAL</div>
+        <nav class="org-nav">
+            <a href="dashboard.html"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
+            <a href="organizations.html"><i data-lucide="building-2"></i><span>Organizations</span></a>
+            <a href="products.html"><i data-lucide="package"></i><span>Products &amp; Services</span></a>
+            <a href="users.html"><i data-lucide="user-round-cog"></i><span>Users &amp; Staff</span></a>
+            <a href="customers.html"><i data-lucide="contact-round"></i><span>Customers</span></a>
+            <a href="transactions.html" class="active"><i data-lucide="receipt-text"></i><span>Transactions</span></a>
+            <a href="inventory.html"><i data-lucide="boxes"></i><span>Inventory Monitoring</span></a>
+            <a href="activity-logs.html"><i data-lucide="clipboard-list"></i><span>Activity Logs</span></a>
+            <a href="settings.html"><i data-lucide="settings"></i><span>System Settings</span></a>
+        </nav>
+        <div class="org-help"><i data-lucide="shield-check"></i><strong>Need assistance?</strong><p>View the system guide or contact technical support.</p><a href="#">Open help center</a></div>
+        <button class="org-logout" id="logoutButton">
+            <i data-lucide="log-out"></i>
+            <span>Logout</span>
+        </button>
+    </aside>
+    <main class="org-main">
+        <header class="org-topbar"><div class="org-crumb">TRIOVELLE <span>›</span> <strong>Transactions</strong></div><div class="org-topbar-right"><button class="org-icon-button" aria-label="Notifications"><i data-lucide="bell"></i></button><div class="org-user"><div class="org-avatar">SA</div><div><strong>Super Admin</strong><small>System Administrator</small></div></div></div></header>
+        <section class="module-content" id="moduleRoot">
+            <div class="module-heading"><div><h1 id="moduleTitle">Transactions</h1><p id="moduleDescription"></p></div><div class="module-actions"><button class="module-button secondary" id="moduleExportButton" hidden>Export CSV</button></div></div>
+            <div class="module-stats" id="moduleStats"></div>
+            <section class="module-panel"><div class="module-panel-head"><div><h2 id="modulePanelTitle"></h2><p id="modulePanelDescription"></p></div><span id="moduleCountText"></span></div><div class="module-toolbar" id="moduleToolbar"></div><div class="module-message" id="moduleMessage" role="status"></div><div class="module-table-wrap"><table class="module-table"><thead id="moduleTableHead"></thead><tbody id="moduleTable"><tr><td class="empty">Loading transactions...</td></tr></tbody></table></div><div class="module-footer" id="moduleFooter"></div></section>
+        </section>
+    </main>
+</div>
+<div class="module-modal" id="recordModal" role="dialog" aria-modal="true" aria-labelledby="recordModalTitle"><div class="module-modal-card"><div class="module-modal-head"><div><h2 id="recordModalTitle"></h2><p id="recordModalSubtitle"></p></div><button class="module-close" id="recordModalClose" aria-label="Close">&times;</button></div><div id="recordFormPanel"><form class="module-form" id="recordForm"><input type="hidden" id="recordId"><div class="module-form-grid" id="recordFormFields"></div><div class="module-form-actions"><button type="button" class="module-button secondary" id="recordCancelButton">Cancel</button><button type="submit" class="module-button primary" id="recordSaveButton">Save</button></div></form></div><div class="module-details" id="recordDetailsPanel" hidden><div id="recordDetails"></div><div class="module-form-actions"><button type="button" class="module-button secondary" id="recordDetailsClose">Close</button></div></div></div></div>
+<div class="logout-modal" id="logoutModal" role="dialog" aria-modal="true" aria-labelledby="logoutModalTitle" hidden>
+    <div class="logout-modal-card">
+        <div class="logout-modal-icon">
+            <i data-lucide="log-out" aria-hidden="true"></i>
+        </div>
+        <h2 id="logoutModalTitle">Are you sure,<br>you want to logout?</h2>
+        <p class="logout-modal-error" id="logoutModalError" role="alert" hidden></p>
+        <div class="logout-modal-actions">
+            <button type="button" class="logout-modal-cancel" id="logoutCancelButton">Cancel</button>
+            <button type="button" class="logout-modal-confirm" id="logoutConfirmButton">Logout</button>
+        </div>
+    </div>
+</div>
+<script type="module" src="js/transactions.js"></script>
+</body>
+</html>

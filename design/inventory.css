@@ -1,0 +1,78 @@
+.inventory-page .module-table td:nth-child(3),
+.inventory-page .module-table td:nth-child(4) {
+    font-variant-numeric: tabular-nums;
+}
+
+.inventory-page .module-stat {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.inventory-page .inv-stat-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    flex-shrink: 0;
+}
+
+.inventory-page .inv-stat-icon svg,
+.inventory-page .inv-stat-icon i {
+    width: 18px;
+    height: 18px;
+}
+
+/* Tracked Items */
+.inventory-page .inv-stat-icon--tracked {
+    background-color: rgba(189, 105, 73, 0.14) !important;
+    color: #bd6949 !important;
+}
+
+.inventory-page .inv-stat-icon--tracked svg,
+.inventory-page .inv-stat-icon--tracked svg path,
+.inventory-page .inv-stat-icon--tracked svg circle,
+.inventory-page .inv-stat-icon--tracked svg rect,
+.inventory-page .inv-stat-icon--tracked svg line,
+.inventory-page .inv-stat-icon--tracked svg polygon,
+.inventory-page .inv-stat-icon--tracked i {
+    color: #bd6949 !important;
+    stroke: #bd6949 !important;
+}
+
+/* Low Stock */
+.inventory-page .inv-stat-icon--low {
+    background-color: rgba(21, 128, 61, 0.14) !important;
+    color: #15803d !important;
+}
+
+.inventory-page .inv-stat-icon--low svg,
+.inventory-page .inv-stat-icon--low svg path,
+.inventory-page .inv-stat-icon--low svg circle,
+.inventory-page .inv-stat-icon--low svg rect,
+.inventory-page .inv-stat-icon--low svg line,
+.inventory-page .inv-stat-icon--low svg polygon,
+.inventory-page .inv-stat-icon--low i {
+    color: #15803d !important;
+    stroke: #15803d !important;
+}
+
+/* Out of Stock */
+.inventory-page .inv-stat-icon--out {
+    background-color: rgba(100, 116, 139, 0.14) !important;
+    color: #64748b !important;
+}
+
+.inventory-page .inv-stat-icon--out svg,
+.inventory-page .inv-stat-icon--out svg path,
+.inventory-page .inv-stat-icon--out svg circle,
+.inventory-page .inv-stat-icon--out svg rect,
+.inventory-page .inv-stat-icon--out svg line,
+.inventory-page .inv-stat-icon--out svg polygon,
+.inventory-page .inv-stat-icon--out i {
+    color: #64748b !important;
+    stroke: #64748b !important;
+}

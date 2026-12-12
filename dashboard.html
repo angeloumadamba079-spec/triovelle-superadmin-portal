@@ -1,0 +1,375 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRIOVELLE | Super Admin Dashboard</title>
+
+    <link rel="stylesheet" href="design/style.css">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="dashboard-body">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="org-brand">
+            <img src="design/triovelle-logo.png" alt="TRIOVELLE Logo" class="org-brand-icon-img">
+            <div class="org-brand-text">
+                <strong>TRIOVELLE</strong>
+                <small>HOLDINGS CORPORATION</small>
+            </div>
+        </div>
+
+        <p class="sidebar-label">SUPER ADMIN PORTAL</p>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-link active">
+                <i data-lucide="layout-dashboard"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="organizations.html" class="nav-link">
+                <i data-lucide="building-2"></i>
+                <span>Organizations</span>
+            </a>
+
+            <a href="products.html" class="nav-link">
+                <i data-lucide="package"></i>
+                <span>Products & Services</span>
+            </a>
+
+            <a href="users.html" class="nav-link">
+                <i data-lucide="user-round-cog"></i>
+                <span>Users &amp; Staff</span>
+            </a>
+
+            <a href="customers.html" class="nav-link">
+                <i data-lucide="contact-round"></i>
+                <span>Customers</span>
+            </a>
+
+            <a href="transactions.html" class="nav-link">
+                <i data-lucide="receipt-text"></i>
+                <span>Transactions</span>
+            </a>
+
+            <a href="inventory.html" class="nav-link">
+                <i data-lucide="boxes"></i>
+                <span>Inventory Monitoring</span>
+            </a>
+
+            <a href="activity-logs.html" class="nav-link">
+                <i data-lucide="clipboard-list"></i>
+                <span>Activity Logs</span>
+            </a>
+
+            <a href="settings.html" class="nav-link">
+                <i data-lucide="settings"></i>
+                <span>System Settings</span>
+            </a>
+        </nav>
+
+        <div class="help-card">
+            <i data-lucide="shield-check"></i>
+            <h3>Need assistance?</h3>
+            <p>View the system guide or contact technical support.</p>
+            <a href="#">Open help center</a>
+        </div>
+
+        <button id="logoutButton" class="logout-button">
+            <i data-lucide="log-out"></i>
+            <span>Logout</span>
+        </button>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <div class="breadcrumb">
+                <span>TRIOVELLE</span>
+                <span>›</span>
+                <strong>Dashboard</strong>
+            </div>
+
+            <div class="topbar-right">
+                <button class="icon-button" aria-label="Notifications">
+                    <i data-lucide="bell"></i>
+                </button>
+
+                <div class="admin-profile">
+                    <div class="profile-avatar">SA</div>
+                    <div>
+                        <strong>Angelou Madamba</strong>
+                        <small>Super Admin</small>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- DASHBOARD CONTENT -->
+        <section class="dashboard-content">
+
+            <div class="welcome-section">
+                <div>
+                    <p class="eyebrow">COMPANY OVERVIEW</p>
+                    <h1>Welcome, Angelou Madamba</h1>
+                    <p>Here's what's happening across TRIOVELLE Holdings.</p>
+                </div>
+
+                <div class="system-status">
+                    <span></span> <strong id="dashboardConnectionStatus">Loading Supabase data...</strong>
+                </div>
+            </div>
+
+            <!-- DASHBOARD FILTERS -->
+            <section class="filter-panel">
+
+                <div class="filter-heading">
+                    <i data-lucide="filter"></i>
+                    <div>
+                        <strong>Dashboard filters</strong>
+                        <small>Refine all metrics, analytics, and report information below.</small>
+                    </div>
+                </div>
+
+                <div class="filter-controls">
+
+                    <div class="filter-group">
+                        <label for="organizationFilter">Organization</label>
+                        <select id="organizationFilter">
+                            <option value="all">All Organizations</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group date-filter-group">
+                        <label for="dateFilter">Date Range</label>
+                        <div class="date-input-wrapper">
+                            <select id="dateFilter">
+                                <option value="today">Today</option>
+                                <option value="this_week">This Week</option>
+                                <option value="this_month" selected>This Month</option>
+                                <option value="last_month">Last Month</option>
+                                <option value="this_year">This Year</option>
+                                <option value="all_time">All Time</option>
+                                <option value="custom">Custom Date</option>
+                            </select>
+
+                            <!-- Custom Date Inputs (Lalabas sa GILID kapag Custom Date ang napili) -->
+                            <div id="customDateGroup" class="custom-date-group" style="display: none;">
+                                <input type="date" id="customStartDate" class="org-filter-date" aria-label="Start Date">
+                                <span class="date-separator">to</span>
+                                <input type="date" id="customEndDate" class="org-filter-date" aria-label="End Date">
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <div class="dashboard-data-message" id="dashboardDataMessage" role="status" hidden></div>
+
+            <!-- SUMMARY CARDS -->
+            <section class="summary-grid">
+
+                <div class="summary-card">
+                    <div class="card-top">
+                        <span>Total Organizations</span>
+                        <i data-lucide="building-2"></i>
+                    </div>
+                    <h2 id="dashboardOrgCount">—</h2>
+                    <small>From Supabase</small>
+                </div>
+
+                <div class="summary-card">
+                    <div class="card-top">
+                        <span>Total Sales</span>
+                        <i data-lucide="chart-no-axes-combined"></i>
+                    </div>
+                    <h2 id="dashboardSales">—</h2>
+                    <small>Completed transactions in selected period</small>
+                </div>
+
+                <div class="summary-card">
+                    <div class="card-top">
+                        <span>Total Transactions</span>
+                        <i data-lucide="activity"></i>
+                    </div>
+                    <h2 id="dashboardTransactionCount">—</h2>
+                    <small>In selected period</small>
+                </div>
+
+                <div class="summary-card">
+                    <div class="card-top">
+                        <span>Total Products</span>
+                        <i data-lucide="package"></i>
+                    </div>
+                    <h2 id="dashboardProductCount">—</h2>
+                    <small>In selected organizations</small>
+                </div>
+
+                <div class="summary-card">
+                    <div class="card-top">
+                        <span>Low Stock Items</span>
+                        <i data-lucide="alert-triangle"></i>
+                    </div>
+                    <h2 id="dashboardLowStock">—</h2>
+                    <small>At or below minimum stock</small>
+                </div>
+
+            </section>
+
+            <!-- CHARTS AND SALES SUMMARY -->
+            <section class="analytics-grid">
+
+                <div class="content-card sales-trend">
+                    <h3>Sales Performance Trend</h3>
+                    <p>This Month · All Organizations</p>
+
+                    <div class="chart-legend">
+                        <span id="salesTrendLegend">Sales totals from Supabase</span>
+                    </div>
+
+                    <div class="bar-chart" id="salesTrendChart"></div>
+
+                    <div class="chart-months" id="salesTrendMonths"></div>
+                </div>
+
+                <div class="content-card organization-sales">
+                    <h3>Sales Comparison by Organization</h3>
+                    <p>Revenue contribution for the selected period</p>
+
+                    <div class="organization-bar" id="organizationSalesBars"></div>
+                </div>
+
+                <div class="content-card sales-summary">
+                    <h3>Sales Summary</h3>
+                    <p>Consolidated report highlights</p>
+
+                    <div class="summary-row">
+                        <span>Net sales</span>
+                        <strong id="summaryNetSales">—</strong>
+                    </div>
+
+                    <div class="summary-row">
+                        <span>Average transaction</span>
+                        <strong id="summaryAverageTransaction">—</strong>
+                    </div>
+
+                    <div class="summary-row">
+                        <span>Completed transactions</span>
+                        <strong id="summaryCompletedTransactions">—</strong>
+                    </div>
+
+                    <div class="summary-row">
+                        <span>Top performer</span>
+                        <strong id="summaryTopOrganization">—</strong>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- ORGANIZATION PERFORMANCE -->
+            <section class="content-card organization-performance">
+                <h3>Organization Performance</h3>
+                <p>Sales and product totals by organization for the selected period</p>
+
+                <div class="organization-grid" id="organizationPerformanceGrid"></div>
+            </section>
+
+            <!-- INVENTORY AND TRANSACTIONS -->
+            <section class="bottom-grid">
+
+                <div class="content-card inventory-card">
+                    <h3>Inventory Overview</h3>
+                    <p>Current stock health across selected organizations</p>
+
+                    <div class="inventory-stats">
+                        <div>
+                            <small>Total Products</small>
+                            <strong id="inventoryProductCount">—</strong>
+                        </div>
+                        <div>
+                            <small>Available Stock</small>
+                            <strong id="inventoryAvailableStock">—</strong>
+                        </div>
+                        <div>
+                            <small>Low Stock Items</small>
+                            <strong id="inventoryLowStock">—</strong>
+                        </div>
+                    </div>
+
+                    <div class="stock-status">
+                        <div class="stock-circle" id="inventoryStockCircle">
+                            <strong>—</strong>
+                            <small>avg. units</small>
+                        </div>
+
+                        <div class="stock-legend">
+                            <p>In stock <strong id="inventoryInStockPercent">—</strong></p>
+                            <p>Low stock <strong id="inventoryLowStockPercent">—</strong></p>
+                            <p>Out of stock <strong id="inventoryOutOfStockPercent">—</strong></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content-card transactions-card">
+                    <h3>Recent Transactions</h3>
+                    <p>Latest records for this view</p>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Transaction</th>
+                                    <th>Date</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="dashboardRecentTransactions"><tr><td colspan="4">Loading transactions...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- RECENT ACTIVITIES -->
+            <section class="content-card recent-activities">
+                <h3>Recent Activities</h3>
+                <p>Important administrator, organization, and transaction activity</p>
+
+                <div class="activity-grid" id="dashboardRecentActivities"><p>Loading activity...</p></div>
+            </section>
+
+        </section>
+    </main>
+
+    <div class="logout-modal" id="logoutModal" role="dialog" aria-modal="true" aria-labelledby="logoutModalTitle" hidden>
+        <div class="logout-modal-card">
+            <div class="logout-modal-icon">
+                <i data-lucide="log-out" aria-hidden="true"></i>
+            </div>
+            <h2 id="logoutModalTitle">Are you sure,<br>you want to logout?</h2>
+            <p class="logout-modal-error" id="logoutModalError" role="alert" hidden></p>
+            <div class="logout-modal-actions">
+                <button type="button" class="logout-modal-cancel" id="logoutCancelButton">Cancel</button>
+                <button type="button" class="logout-modal-confirm" id="logoutConfirmButton">Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+
+    <script type="module" src="js/dashboard.js"></script>
+
+</body>
+</html>

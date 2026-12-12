@@ -1,0 +1,77 @@
+.products-page .module-stat:first-child strong {
+    color: var(--org-terracotta);
+}
+
+.products-page .module-stat {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.products-page .prod-stat-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    flex-shrink: 0;
+}
+
+.products-page .prod-stat-icon svg,
+.products-page .prod-stat-icon i {
+    width: 18px;
+    height: 18px;
+}
+
+/* Total Products */
+.products-page .prod-stat-icon--total {
+    background-color: rgba(189, 105, 73, 0.14) !important;
+    color: #bd6949 !important;
+}
+
+.products-page .prod-stat-icon--total svg,
+.products-page .prod-stat-icon--total svg path,
+.products-page .prod-stat-icon--total svg circle,
+.products-page .prod-stat-icon--total svg rect,
+.products-page .prod-stat-icon--total svg line,
+.products-page .prod-stat-icon--total svg polygon,
+.products-page .prod-stat-icon--total i {
+    color: #bd6949 !important;
+    stroke: #bd6949 !important;
+}
+
+/* Active Products */
+.products-page .prod-stat-icon--active {
+    background-color: rgba(21, 128, 61, 0.14) !important;
+    color: #15803d !important;
+}
+
+.products-page .prod-stat-icon--active svg,
+.products-page .prod-stat-icon--active svg path,
+.products-page .prod-stat-icon--active svg circle,
+.products-page .prod-stat-icon--active svg rect,
+.products-page .prod-stat-icon--active svg line,
+.products-page .prod-stat-icon--active svg polygon,
+.products-page .prod-stat-icon--active i {
+    color: #15803d !important;
+    stroke: #15803d !important;
+}
+
+/* Inactive Products */
+.products-page .prod-stat-icon--inactive {
+    background-color: rgba(100, 116, 139, 0.14) !important;
+    color: #64748b !important;
+}
+
+.products-page .prod-stat-icon--inactive svg,
+.products-page .prod-stat-icon--inactive svg path,
+.products-page .prod-stat-icon--inactive svg circle,
+.products-page .prod-stat-icon--inactive svg rect,
+.products-page .prod-stat-icon--inactive svg line,
+.products-page .prod-stat-icon--inactive svg polygon,
+.products-page .prod-stat-icon--inactive i {
+    color: #64748b !important;
+    stroke: #64748b !important;
+}
