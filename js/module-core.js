@@ -1,5 +1,5 @@
 import { supabase } from "./supabase.js";
-import { childCompanies, fetchAllChildRecords } from "./child-clients.js";
+import { childCompanies, fetchAllChildRecords, subscribeToChildUpdates } from "./child-clients.js";
 
 const NO_STATS_PAGES = new Set([
     "users.html",
@@ -14,23 +14,379 @@ function isStatsHiddenForCurrentPage(config = {}) {
     return NO_STATS_PAGES.has(currentFile);
 }
 
-export function renderTopbarUserProfile(fullName = "Angelou Madamba", roleLabel = "Super Admin") {
-    const userBox = document.querySelector(".org-topbar .org-user");
-    if (!userBox) return;
+export function resolveSessionDisplayName(session, fallback = "Super Admin") {
+    const user = session?.user;
+    if (!user) return fallback;
 
-    const cleanName = String(fullName || "Angelou Madamba").trim();
+    const meta = user.user_metadata || {};
+    const combinedName = `${meta.first_name || ""} ${meta.last_name || ""}`.trim();
+    const candidate = (
+        meta.full_name ||
+        meta.display_name ||
+        meta.name ||
+        combinedName ||
+        meta.user_name ||
+        (user.email ? user.email.split("@")[0] : "") ||
+        fallback
+    );
+
+    return String(candidate || fallback).trim();
+}
+
+export function renderTopbarUserProfile(fullName = "Super Admin", roleLabel = "Super Admin") {
+    const cleanName = String(fullName || "Super Admin").trim();
     const parts = cleanName.split(/\s+/).filter(Boolean);
     const initials = parts.length >= 2
         ? `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
         : cleanName.slice(0, 2).toUpperCase();
 
-    const avatarEl = userBox.querySelector(".org-avatar");
-    const nameEl = userBox.querySelector("strong");
-    const roleEl = userBox.querySelector("small");
+    const selectors = [
+        ".org-topbar .org-user",
+        ".topbar .admin-profile",
+        ".org-user",
+        ".admin-profile"
+    ];
+    const containers = Array.from(new Set(
+        selectors.flatMap(sel => Array.from(document.querySelectorAll(sel)))
+    ));
 
-    if (avatarEl) avatarEl.textContent = initials || "AM";
-    if (nameEl) nameEl.textContent = cleanName;
-    if (roleEl) roleEl.textContent = roleLabel;
+    containers.forEach(userBox => {
+        const avatarEl = userBox.querySelector(".org-avatar, .profile-avatar, .user-avatar");
+        const nameEl = userBox.querySelector("strong, .user-name");
+        const roleEl = userBox.querySelector("small, .user-role");
+
+        if (avatarEl) avatarEl.textContent = initials || "SA";
+        if (nameEl) nameEl.textContent = cleanName;
+        if (roleEl && roleLabel) roleEl.textContent = roleLabel;
+    });
+
+    document.querySelectorAll(".sidebar-user-floating").forEach(floatBox => {
+        const avatarEl = floatBox.querySelector(".user-avatar");
+        const nameEl = floatBox.querySelector(".user-name");
+        if (avatarEl) avatarEl.textContent = initials || "SA";
+        if (nameEl) nameEl.textContent = cleanName;
+    });
+}
+
+export async function syncActiveUserProfile() {
+    try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session?.user) return null;
+
+        let displayName = resolveSessionDisplayName(session, "");
+        if (!displayName && session.user.id) {
+            const { data: userRow } = await supabase
+                .from("users")
+                .select("first_name, last_name, user_name")
+                .eq("user_id", session.user.id)
+                .maybeSingle();
+
+            if (userRow) {
+                displayName = `${userRow.first_name || ""} ${userRow.last_name || ""}`.trim() || userRow.user_name || "";
+            }
+        }
+
+        const finalName = displayName || session.user.email?.split("@")[0] || "Super Admin";
+        renderTopbarUserProfile(finalName, "Super Admin");
+        return { session, fullName: finalName };
+    } catch {
+        return null;
+    }
+}
+
+export function initNotificationBell() {
+    const bellBtn = document.querySelector(
+        ".topbar .notification-btn, .org-topbar .org-bell, .topbar button[aria-label*='Notification'], .org-topbar button[aria-label*='Notification'], #notificationBellBtn"
+    );
+    if (!bellBtn || bellBtn.dataset.notifInit === "1") return;
+    bellBtn.dataset.notifInit = "1";
+
+    const READ_KEY = "triovelle_read_notifications";
+    const getReadSet = () => {
+        try {
+            return new Set(JSON.parse(localStorage.getItem(READ_KEY) || "[]"));
+        } catch {
+            return new Set();
+        }
+    };
+    const saveReadSet = set => {
+        localStorage.setItem(READ_KEY, JSON.stringify(Array.from(set).slice(-200)));
+    };
+
+    const wrap = document.createElement("div");
+    wrap.className = "notification-wrap";
+    bellBtn.parentNode.insertBefore(wrap, bellBtn);
+    wrap.appendChild(bellBtn);
+
+    const badge = document.createElement("span");
+    badge.className = "notification-badge";
+    badge.hidden = true;
+    bellBtn.style.position = "relative";
+    bellBtn.appendChild(badge);
+
+    const dropdown = document.createElement("div");
+    dropdown.className = "notification-dropdown";
+    dropdown.hidden = true;
+    dropdown.innerHTML = `
+        <div class="notification-dropdown-header">
+            <strong>Notifications</strong>
+            <button type="button" class="notification-mark-all">Mark all as read</button>
+        </div>
+        <div class="notification-list">
+            <p class="notification-empty">Loading notifications...</p>
+        </div>
+    `;
+    wrap.appendChild(dropdown);
+
+    const listEl = dropdown.querySelector(".notification-list");
+    const markAllBtn = dropdown.querySelector(".notification-mark-all");
+    let currentNotifications = [];
+
+    const formatRelTime = dateVal => {
+        if (!dateVal) return "Just now";
+        const diffMs = Date.now() - new Date(dateVal).getTime();
+        if (Number.isNaN(diffMs) || diffMs < 60000) return "Just now";
+        const mins = Math.floor(diffMs / 60000);
+        if (mins < 60) return `${mins}m ago`;
+        const hrs = Math.floor(mins / 60);
+        if (hrs < 24) return `${hrs}h ago`;
+        return `${Math.floor(hrs / 24)}d ago`;
+    };
+
+    function renderNotifications() {
+        const readSet = getReadSet();
+        const unreadCount = currentNotifications.filter(n => !readSet.has(n.id)).length;
+        badge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
+        badge.hidden = unreadCount === 0;
+
+        if (!currentNotifications.length) {
+            listEl.innerHTML = `<p class="notification-empty">No new alerts or activity.</p>`;
+            return;
+        }
+
+        listEl.innerHTML = currentNotifications.map(n => {
+            const isUnread = !readSet.has(n.id);
+            return `
+                <a href="${escapeHTML(n.href)}" class="notification-item ${isUnread ? "unread" : ""}" data-notif-id="${escapeHTML(n.id)}">
+                    <span class="notification-icon ${escapeHTML(n.tone)}"><i data-lucide="${escapeHTML(n.icon)}"></i></span>
+                    <div class="notification-body">
+                        <div class="notification-meta">
+                            <span class="notification-org-tag">${escapeHTML(n.org)}</span>
+                            <small>${escapeHTML(formatRelTime(n.time))}</small>
+                        </div>
+                        <p>${escapeHTML(n.message)}</p>
+                    </div>
+                </a>
+            `;
+        }).join("");
+
+        if (window.lucide) window.lucide.createIcons();
+    }
+
+    async function loadNotifications() {
+        try {
+            const [
+                { data: mainInv },
+                childInv,
+                { data: mainSales },
+                childSales,
+                { data: mainLogs },
+                childLogs
+            ] = await Promise.all([
+                supabase.from("inventory").select("*").limit(20),
+                fetchAllChildRecords(["inventory", "inventory_items"], "*"),
+                supabase.from("dw_fact_sales").select("*").order("created_at", { ascending: false }).limit(5),
+                fetchAllChildRecords(["sales", "sales_orders", "orders", "transactions"], "*"),
+                supabase.from("activity_logs").select("*").order("logged_at", { ascending: false }).limit(5),
+                fetchAllChildRecords(["activity_logs", "audit_logs"], "*")
+            ]);
+
+            const items = [];
+
+            [...(mainInv || []), ...(childInv || [])].forEach(row => {
+                const avail = Number(row.available_quantity ?? row.quantity_available ?? row.quantity_on_hand ?? row.stock_quantity ?? row.quantity ?? 0);
+                const min = Number(row.minimum_stock ?? row.low_stock_level ?? row.reorder_level ?? 5);
+                if (avail <= min) {
+                    const name = row.product_name || row.name || row.item_name || "Product";
+                    const org = row.org_name || "TRIOVELLE";
+                    const id = `inv-${row.org_code || "main"}-${row.inventory_id || row.id || name}`;
+                    items.push({
+                        id,
+                        icon: "alert-triangle",
+                        tone: avail <= 0 ? "danger" : "warning",
+                        org,
+                        message: `${avail <= 0 ? "Out of Stock" : "Low Stock"}: ${name} (${avail} left)`,
+                        time: row.updated_at || row.last_updated || new Date().toISOString(),
+                        href: "inventory.html"
+                    });
+                }
+            });
+
+            [...(mainSales || []), ...(childSales || [])]
+                .sort((a, b) => new Date(b.created_at || b.order_date || b.sale_date || 0) - new Date(a.created_at || a.order_date || a.sale_date || 0))
+                .slice(0, 5)
+                .forEach(s => {
+                    const amt = Number(s.total_amount ?? s.sales_amount ?? s.amount ?? 0);
+                    const ref = s.transaction_number || s.reference_no || (s.order_id ? `ORD-${String(s.order_id).padStart(4, "0")}` : `TX-${String(s.id ?? s.sales_fact_id ?? "").padStart(4, "0")}`);
+                    const org = s.org_name || "TRIOVELLE";
+                    items.push({
+                        id: `tx-${s.org_code || "main"}-${ref}`,
+                        icon: "receipt-text",
+                        tone: "info",
+                        org,
+                        message: `Order ${ref}: ₱${amt.toLocaleString("en-PH", { minimumFractionDigits: 2 })}`,
+                        time: s.created_at || s.order_date || s.sale_date || new Date().toISOString(),
+                        href: "transactions.html"
+                    });
+                });
+
+            [...(mainLogs || []), ...(childLogs || [])]
+                .sort((a, b) => new Date(b.logged_at || b.created_at || 0) - new Date(a.logged_at || a.created_at || 0))
+                .slice(0, 5)
+                .forEach(l => {
+                    const org = l.org_name || "TRIOVELLE Super Admin";
+                    items.push({
+                        id: `log-${l.log_id || l.id || l.logged_at || l.action}`,
+                        icon: "activity",
+                        tone: "neutral",
+                        org,
+                        message: `${l.action || "Activity"}: ${l.details || ""}`.trim(),
+                        time: l.logged_at || l.created_at || new Date().toISOString(),
+                        href: "activity-logs.html"
+                    });
+                });
+
+            currentNotifications = items.slice(0, 15);
+            renderNotifications();
+        } catch (err) {
+            console.warn("Notification bell load skipped:", err);
+        }
+    }
+
+    bellBtn.addEventListener("click", e => {
+        e.stopPropagation();
+        dropdown.hidden = !dropdown.hidden;
+        if (!dropdown.hidden && window.lucide) window.lucide.createIcons();
+    });
+
+    markAllBtn.addEventListener("click", () => {
+        const readSet = getReadSet();
+        currentNotifications.forEach(n => readSet.add(n.id));
+        saveReadSet(readSet);
+        renderNotifications();
+    });
+
+    listEl.addEventListener("click", e => {
+        const item = e.target.closest(".notification-item");
+        if (item?.dataset.notifId) {
+            const readSet = getReadSet();
+            readSet.add(item.dataset.notifId);
+            saveReadSet(readSet);
+        }
+    });
+
+    document.addEventListener("click", e => {
+        if (!wrap.contains(e.target)) dropdown.hidden = true;
+    });
+
+    document.addEventListener("keydown", e => {
+        if (e.key === "Escape") dropdown.hidden = true;
+    });
+
+    loadNotifications();
+
+    supabase
+        .channel("triovelle-notifications-live")
+        .on("postgres_changes", { event: "*", schema: "public", table: "activity_logs" }, loadNotifications)
+        .on("postgres_changes", { event: "*", schema: "public", table: "dw_fact_sales" }, loadNotifications)
+        .subscribe();
+
+    subscribeToChildUpdates(loadNotifications);
+}
+
+export function initGlobalHelpCenter() {
+    const helpLinks = document.querySelectorAll('#openHelpCenterLink, a[href="#help-center"], .org-help a');
+    if (!helpLinks.length) return;
+
+    let modal = document.getElementById("helpCenterModal");
+    if (!modal) {
+        modal = document.createElement("div");
+        modal.className = "module-modal";
+        modal.id = "helpCenterModal";
+        modal.setAttribute("role", "dialog");
+        modal.setAttribute("aria-modal", "true");
+        modal.setAttribute("aria-labelledby", "helpCenterTitle");
+        modal.hidden = true;
+        modal.innerHTML = `
+            <div class="module-modal-card">
+                <div class="module-modal-head">
+                    <div>
+                        <h2 id="helpCenterTitle">Super Admin Help Center</h2>
+                        <p>TRIOVELLE Holdings Corporation Portal Guide &amp; Support</p>
+                    </div>
+                    <button type="button" class="module-close" id="helpCenterClose" aria-label="Close">&times;</button>
+                </div>
+                <div class="module-details">
+                    <div class="module-detail-item full">
+                        <span class="module-detail-label">Multi-Organization Monitoring</span>
+                        <p style="margin: 6px 0 0;">Live metrics, products, inventory, customers, and sales are aggregated across <strong>Glowelle Beauty &amp; Care (GBC)</strong>, <strong>Sariwa Seafoods (SSF)</strong>, and <strong>KantoBites (KBT)</strong>.</p>
+                    </div>
+                    <div class="module-detail-item full">
+                        <span class="module-detail-label">Real-Time Alerts &amp; Notifications</span>
+                        <p style="margin: 6px 0 0;">Click the topbar notification bell on any page to inspect low-stock alerts, recent orders, and system activity logs.</p>
+                    </div>
+                    <div class="module-detail-item full">
+                        <span class="module-detail-label">Technical Support</span>
+                        <p style="margin: 6px 0 0;">For database access, role permissions, or system updates, contact the TRIOVELLE System Administrator or review <strong>System Settings</strong>.</p>
+                    </div>
+                </div>
+                <div class="module-form-actions">
+                    <button type="button" class="module-button secondary" id="helpCenterDone">Close</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+    }
+
+    const closeBtn = modal.querySelector("#helpCenterClose");
+    const doneBtn = modal.querySelector("#helpCenterDone");
+
+    const setOpen = (isOpen) => {
+        modal.hidden = !isOpen;
+        modal.classList.toggle("open", isOpen);
+        modal.style.display = isOpen ? "flex" : "none";
+        if (window.lucide) window.lucide.createIcons();
+    };
+
+    helpLinks.forEach(link => {
+        if (link.dataset.helpBound) return;
+        link.dataset.helpBound = "1";
+        link.addEventListener("click", (e) => {
+            e.preventDefault();
+            setOpen(true);
+        });
+    });
+
+    if (closeBtn && !closeBtn.dataset.helpBound) {
+        closeBtn.dataset.helpBound = "1";
+        closeBtn.addEventListener("click", () => setOpen(false));
+    }
+
+    if (doneBtn && !doneBtn.dataset.helpBound) {
+        doneBtn.dataset.helpBound = "1";
+        doneBtn.addEventListener("click", () => setOpen(false));
+    }
+
+    if (!modal.dataset.helpBackdropBound) {
+        modal.dataset.helpBackdropBound = "1";
+        modal.addEventListener("click", (e) => {
+            if (e.target === modal) setOpen(false);
+        });
+    }
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !modal.hidden) setOpen(false);
+    });
 }
 
 export function initLogoutModal() {
@@ -92,8 +448,10 @@ function cleanupNonOrgStatIcons() {
 }
 
 function initSharedShell() {
-    renderTopbarUserProfile("Angelou Madamba", "Super Admin");
+    syncActiveUserProfile();
     initLogoutModal();
+    initNotificationBell();
+    initGlobalHelpCenter();
     cleanupNonOrgStatIcons();
 
     if (isStatsHiddenForCurrentPage()) {
@@ -118,7 +476,7 @@ export function escapeHTML(str) {
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, '&quot;')
+        .replace(/"/g, "&quot;")
         .replace(/'/g, "&#039;");
 }
 
@@ -126,14 +484,8 @@ export async function initializeModule(config) {
     const root = document.getElementById("moduleRoot");
     if (!root) return;
 
-    renderTopbarUserProfile("Angelou Madamba", "Super Admin");
+    await syncActiveUserProfile();
     cleanupNonOrgStatIcons();
-
-    supabase.auth.getSession().then(({ data }) => {
-        const session = data?.session;
-        const metaName = session?.user?.user_metadata?.full_name || session?.user?.user_metadata?.name;
-        renderTopbarUserProfile(metaName || "Angelou Madamba", "Super Admin");
-    }).catch(() => {});
 
     function renderIcons() {
         if (window.lucide) {
@@ -153,7 +505,6 @@ export async function initializeModule(config) {
     const messageEl = document.getElementById("moduleMessage");
     const tableHeadEl = document.getElementById("moduleTableHead");
     const tableBodyEl = document.getElementById("moduleTable");
-    const footerEl = document.getElementById("moduleFooter");
     const exportBtn = document.getElementById("moduleExportButton");
     const addBtn = document.getElementById("moduleAddButton");
 

@@ -1,5 +1,5 @@
 import { supabase } from "./supabase.js";
-import "./module-core.js";
+import { syncActiveUserProfile } from "./module-core.js";
 import { childCompanies, fetchAllChildRecords } from "./child-clients.js";
 
 // ==========================================
@@ -112,6 +112,7 @@ const {
 if (sessionError || !session) {
     window.location.replace("index.html");
 } else {
+    await syncActiveUserProfile();
     refreshIcons();
     await loadOrganizations();
     subscribeToOrganizationChanges();

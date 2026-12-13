@@ -66,6 +66,7 @@
 
             <div id="registerMessage" class="auth-message" role="alert" hidden></div>
 
+            <!-- STEP 1: ACCOUNT DETAILS FORM -->
             <form id="registerForm" class="auth-form">
                 <div class="auth-field">
                     <label for="fullName">Full name</label>
@@ -74,7 +75,7 @@
 
                 <div class="auth-field">
                     <label for="email">Email address</label>
-                    <input type="email" id="email" placeholder="Enter your email" required>
+                    <input type="email" id="email" placeholder="Enter your Gmail address" required>
                 </div>
 
                 <div class="auth-field">
@@ -98,8 +99,42 @@
                 </div>
 
                 <button type="submit" id="registerButton" class="auth-submit">
-                    Create Account &rsaquo;
+                    Send Verification Code &rsaquo;
                 </button>
+            </form>
+
+            <!-- STEP 2: 6-DIGIT GMAIL OTP VERIFICATION FORM -->
+            <form id="otpForm" class="auth-form" hidden>
+                <div class="auth-field">
+                    <label for="otpCode">6-Digit Gmail Verification Code</label>
+                    <input
+                        type="text"
+                        id="otpCode"
+                        inputmode="numeric"
+                        pattern="[0-9]{6}"
+                        maxlength="6"
+                        autocomplete="one-time-code"
+                        placeholder="000000"
+                        style="letter-spacing: 8px; text-align: center; font-size: 18px; font-weight: 700;"
+                        required
+                    >
+                    <small id="otpTargetHint" style="display: block; margin-top: 8px; color: #77716c; font-size: 12px;">
+                        Enter the 6-digit code sent to your Gmail address.
+                    </small>
+                </div>
+
+                <button type="submit" id="verifyOtpButton" class="auth-submit">
+                    Verify &amp; Complete Account &rsaquo;
+                </button>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-size: 12px;">
+                    <button type="button" id="changeEmailButton" style="background: none; border: none; color: #77716c; cursor: pointer; text-decoration: underline;">
+                        &larr; Edit details
+                    </button>
+                    <button type="button" id="resendOtpButton" style="background: none; border: none; color: #ad4e2b; font-weight: 600; cursor: pointer;">
+                        Resend 6-digit code
+                    </button>
+                </div>
             </form>
 
             <p class="auth-switch">

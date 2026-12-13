@@ -1,4 +1,5 @@
 import { supabase } from "./supabase.js";
+import { renderTopbarUserProfile, resolveSessionDisplayName } from "./module-core.js";
 
 const settingsForm = document.getElementById("settingsForm");
 const settingsMessage = document.getElementById("settingsMessage");
@@ -87,6 +88,7 @@ function loadLocalSettings() {
         hq_zip_code: "",
         official_email: "",
         official_phone: "",
+        display_name: "",
         require_mfa: false,
         session_alerts: true
     };
@@ -207,17 +209,27 @@ async function loadSettings() {
     const user = session?.user;
 
     const localData = loadLocalSettings();
+    const sessionName = resolveSessionDisplayName(session, "");
 
     if (user && settingsForm) {
         if (settingsForm.elements["email"]) {
             settingsForm.elements["email"].value = user.email || "";
         }
-        if (settingsForm.elements["display_name"] && !localData.display_name) {
-            settingsForm.elements["display_name"].value = user.user_metadata?.display_name || user.email?.split("@")[0] || "";
+        const resolvedName = sessionName || localData.display_name || user.email?.split("@")[0] || "";
+        if (settingsForm.elements["display_name"]) {
+            settingsForm.elements["display_name"].value = resolvedName;
         }
+        localData.display_name = resolvedName;
     }
 
     populateForm(localData);
+
+    const activeName =
+        sessionName ||
+        localData.display_name ||
+        user?.email?.split("@")[0] ||
+        "Super Admin";
+    renderTopbarUserProfile(activeName, "Super Admin");
     renderIcons();
 }
 
@@ -246,9 +258,19 @@ if (settingsForm) {
 
             const { data: { session } } = await supabase.auth.getSession();
             if (session?.user && settingsPayload.display_name) {
+                const nameParts = settingsPayload.display_name.split(/\s+/).filter(Boolean);
                 await supabase.auth.updateUser({
-                    data: { display_name: settingsPayload.display_name }
+                    data: {
+                        full_name: settingsPayload.display_name,
+                        display_name: settingsPayload.display_name,
+                        first_name: nameParts[0] || settingsPayload.display_name,
+                        last_name: nameParts.slice(1).join(" ") || ""
+                    }
                 });
+            }
+
+            if (settingsPayload.display_name) {
+                renderTopbarUserProfile(settingsPayload.display_name, "Super Admin");
             }
 
             const nowIso = new Date().toISOString();

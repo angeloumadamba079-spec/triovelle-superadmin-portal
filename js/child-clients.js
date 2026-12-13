@@ -77,6 +77,8 @@ const ORG_TABLE_ALLOWLIST = {
     ])
 };
 
+const childRealtimeSubscriptions = new Map();
+
 export async function fetchAllChildRecords(tableNames, selectQuery = "*", diagnosticsOut = null) {
     if (activeClients.length === 0) return [];
 
@@ -159,12 +161,35 @@ export async function updateChildRecord(orgCode, tableName, idColumn, idValue, p
 
 export function subscribeToChildUpdates(onChange) {
     if (typeof onChange !== "function" || activeClients.length === 0) return [];
-    return activeClients.map(({ code, client }) =>
-        client
-            .channel(`triovelle-child-live-${code}`)
-            .on("postgres_changes", { event: "*", schema: "public" }, () => {
-                onChange(code);
-            })
-            .subscribe()
-    );
+
+    return activeClients.map(({ code, client }) => {
+        try {
+            const existing = childRealtimeSubscriptions.get(code);
+            if (existing) {
+                existing.callbacks.add(onChange);
+                return existing.channel;
+            }
+
+            const callbacks = new Set([onChange]);
+            const channelName = `triovelle-child-live-${code}-${Date.now()}`;
+            const channel = client
+                .channel(channelName)
+                .on("postgres_changes", { event: "*", schema: "public" }, () => {
+                    callbacks.forEach(cb => {
+                        try {
+                            cb(code);
+                        } catch (err) {
+                            console.warn(`[TRIOVELLE] Realtime callback error (${code}):`, err);
+                        }
+                    });
+                })
+                .subscribe();
+
+            childRealtimeSubscriptions.set(code, { channel, callbacks });
+            return channel;
+        } catch (err) {
+            console.warn(`[TRIOVELLE] Realtime subscription skipped for ${code}:`, err);
+            return null;
+        }
+    }).filter(Boolean);
 }

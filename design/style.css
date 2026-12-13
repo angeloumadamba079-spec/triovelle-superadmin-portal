@@ -66,47 +66,57 @@ body {
    ========================================================= */
 
 .org-brand {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 12px;
+    line-height: 1;
+    user-select: none;
 }
 
 .org-brand-icon-img {
     display: block;
-    width: 38px;
-    height: 38px;
+    width: 40px;
+    height: 40px;
     object-fit: contain;
-    flex: 0 0 auto;
+    flex: 0 0 40px;
+    border-radius: 8px;
 }
 
 .org-brand-text {
     display: flex;
     flex-direction: column;
     justify-content: center;
+    gap: 3px;
 }
 
 .org-brand-text strong,
 .org-brand strong {
+    display: block;
     color: var(--white);
-    font-size: 0.95rem;
+    font-size: 1rem;
     font-weight: 700;
-    letter-spacing: 1.2px;
-    line-height: 1.1;
+    letter-spacing: 1.5px;
+    line-height: 1.05;
+    text-transform: uppercase;
+    white-space: nowrap;
 }
 
 .org-brand-text small,
 .org-brand small {
     display: block;
-    color: #c8b7a9;
-    font-size: 0.58rem;
+    color: #d2c2b6;
+    font-size: 0.62rem;
     font-weight: 600;
-    letter-spacing: 0.8px;
-    margin-top: 2px;
+    letter-spacing: 1.1px;
+    line-height: 1.1;
+    margin-top: 0;
     text-transform: uppercase;
+    white-space: nowrap;
 }
 
 .sidebar .org-brand,
 .org-sidebar .org-brand {
+    display: flex;
     padding: 0 10px 20px;
     border-bottom: 1px solid #5b453a;
     margin-bottom: 25px;
@@ -1546,3 +1556,45 @@ td small {
         grid-template-columns: 1fr;
     }
 }
+
+/* Notification Bell Popover */
+.notification-wrap { position: relative; display: inline-flex; align-items: center; }
+.notification-badge {
+    position: absolute; top: -4px; right: -4px; min-width: 17px; height: 17px;
+    padding: 0 4px; border-radius: 999px; background: #c94a38; color: #fff;
+    font-size: 10px; font-weight: 700; display: inline-flex; align-items: center;
+    justify-content: center; border: 2px solid #fff; pointer-events: none;
+}
+.notification-dropdown {
+    position: absolute; top: calc(100% + 10px); right: 0; width: 340px; max-width: 90vw;
+    background: #fffdf9; border: 1px solid #e6ddd3; border-radius: 14px;
+    box-shadow: 0 14px 36px rgba(38, 22, 12, 0.14); z-index: 1200; overflow: hidden;
+}
+.notification-dropdown-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 14px; border-bottom: 1px solid #efe7de; font-size: 13px; color: #2b1e16;
+}
+.notification-mark-all {
+    background: none; border: none; color: #ad4b28; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.notification-list { max-height: 340px; overflow-y: auto; }
+.notification-empty { padding: 20px 14px; text-align: center; color: #7a6f67; font-size: 13px; margin: 0; }
+.notification-item {
+    display: flex; gap: 10px; padding: 11px 14px; text-decoration: none; color: inherit;
+    border-bottom: 1px solid #f4ede5; transition: background 0.15s ease;
+}
+.notification-item:hover { background: #f8f3ed; }
+.notification-item.unread { background: #fdf6ef; }
+.notification-icon {
+    width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+}
+.notification-icon.danger { background: #fdecea; color: #c94a38; }
+.notification-icon.warning { background: #fef6e2; color: #b87b14; }
+.notification-icon.info { background: #eef5ec; color: #4f7d3a; }
+.notification-icon.neutral { background: #f3eee8; color: #5b4a3f; }
+.notification-body { flex: 1; min-width: 0; }
+.notification-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 2px; }
+.notification-org-tag { font-size: 11px; font-weight: 700; color: #ad4b28; }
+.notification-meta small { font-size: 11px; color: #8c7f75; }
+.notification-body p { margin: 0; font-size: 12.5px; color: #3b2d23; line-height: 1.35; }

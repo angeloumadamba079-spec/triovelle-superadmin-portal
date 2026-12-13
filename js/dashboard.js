@@ -47,8 +47,24 @@ function getOrgBrandStyle(org, fallbackIdx = 0) {
 let allOrganizations = [];
 let liveSalesChannel = null;
 
-function renderTopbarUserProfile(fullName = "Angelou Madamba", roleLabel = "Super Admin") {
-    const cleanName = String(fullName || "Angelou Madamba").trim();
+function resolveUserDisplayName(session) {
+    const user = session?.user;
+    if (!user) return "Super Admin";
+    const meta = user.user_metadata || {};
+    const combined = `${meta.first_name || ""} ${meta.last_name || ""}`.trim();
+    return (
+        meta.full_name ||
+        meta.display_name ||
+        meta.name ||
+        combined ||
+        meta.user_name ||
+        (user.email ? user.email.split("@")[0] : "") ||
+        "Super Admin"
+    ).trim();
+}
+
+function renderTopbarUserProfile(fullName = "Super Admin", roleLabel = "Super Admin") {
+    const cleanName = String(fullName || "Super Admin").trim();
     const parts = cleanName.split(/\s+/).filter(Boolean);
     const initials = parts.length >= 2
         ? `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
@@ -60,7 +76,7 @@ function renderTopbarUserProfile(fullName = "Angelou Madamba", roleLabel = "Supe
         const nameEl = userBox.querySelector("strong");
         const roleEl = userBox.querySelector("small");
 
-        if (avatarEl) avatarEl.textContent = initials || "AM";
+        if (avatarEl) avatarEl.textContent = initials || "SA";
         if (nameEl) nameEl.textContent = cleanName;
         if (roleEl) roleEl.textContent = roleLabel;
     }
@@ -563,8 +579,7 @@ async function loadDashboard() {
         return;
     }
 
-    const metaName = session.user?.user_metadata?.full_name || session.user?.user_metadata?.name;
-    renderTopbarUserProfile(metaName || "Angelou Madamba", "Super Admin");
+    renderTopbarUserProfile(resolveUserDisplayName(session), "Super Admin");
 
     try {
         allOrganizations = await loadOrganizations();
@@ -908,6 +923,9 @@ if (dateFilterSelect) {
     }
 });
 
-renderTopbarUserProfile("Angelou Madamba", "Super Admin");
+const { data: { session: initialSession } } = await supabase.auth.getSession();
+if (initialSession) {
+    renderTopbarUserProfile(resolveUserDisplayName(initialSession), "Super Admin");
+}
 subscribeToLiveUpdates();
 await loadDashboard();
