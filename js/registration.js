@@ -78,7 +78,8 @@ if (registerForm) {
                     full_name: fullName,
                     first_name: firstName,
                     last_name: lastName,
-                    user_name: userName
+                    user_name: userName,
+                    role: "Super Admin"
                 }
             }
         });
@@ -118,7 +119,7 @@ if (registerForm) {
     });
 }
 
-// STEP 2: Verify 6-digit Gmail OTP -> Create profile in users table -> Redirect
+// STEP 2: Verify 6-digit Gmail OTP -> Complete auth account -> Redirect
 if (otpForm) {
     otpForm.addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -140,7 +141,7 @@ if (otpForm) {
         verifyOtpButton.disabled = true;
         verifyOtpButton.textContent = "Verifying code...";
 
-        const { data, error } = await supabase.auth.verifyOtp({
+        const { error } = await supabase.auth.verifyOtp({
             email: pendingAccount.email,
             token,
             type: "signup"
@@ -151,22 +152,6 @@ if (otpForm) {
             verifyOtpButton.innerHTML = "Verify &amp; Complete Account &rsaquo;";
             showMessage(error.message || "Invalid or expired 6-digit code. Please try again.", "error");
             return;
-        }
-
-        const userId = data?.user?.id;
-        if (userId) {
-            const { error: profileError } = await supabase.from("users").upsert({
-                user_id: userId,
-                first_name: pendingAccount.firstName,
-                last_name: pendingAccount.lastName,
-                user_name: pendingAccount.userName,
-                email: pendingAccount.email,
-                status: "Active"
-            }, { onConflict: "user_id" });
-
-            if (profileError) {
-                console.warn("Users table upsert note:", profileError.message);
-            }
         }
 
         verifyOtpButton.disabled = false;
