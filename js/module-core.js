@@ -565,6 +565,14 @@ export async function initializeModule(config) {
         return `${singular}_id`;
     }
 
+    // Unique composite key per row (prevents ID collisions across GBC, SSF, KBT, and MAIN)
+    function getRecordUniqueKey(row, idx = 0) {
+        const pk = getPKColumn();
+        const rawId = row?.[pk] ?? row?.id ?? idx;
+        const scope = row?.org_code || (row?._isChild ? (row?.org_id || "CHILD") : "MAIN");
+        return `${String(scope)}:${String(rawId)}`;
+    }
+
     async function loadRelations() {
         relationLookups = {};
         if (!config.relations) return;
@@ -629,13 +637,21 @@ export async function initializeModule(config) {
         return match ? match.org_id : (row.org_id || code || "—");
     }
 
+    function attachRecordUids(list) {
+        return (list || []).map((row, idx) => ({
+            ...row,
+            _uid: getRecordUniqueKey(row, idx)
+        }));
+    }
+
     async function fetchRecords() {
         clearMessage();
         if (tableBodyEl) tableBodyEl.innerHTML = `<tr><td colspan="${(config.columns || []).length + 1}" class="empty">Loading...</td></tr>`;
 
         if (typeof config.fetchRecords === "function") {
             try {
-                records = await config.fetchRecords({ supabase, organizations, fetchAllChildRecords, resolveOrgIdFromRow }) || [];
+                const fetched = await config.fetchRecords({ supabase, organizations, fetchAllChildRecords, resolveOrgIdFromRow }) || [];
+                records = attachRecordUids(fetched);
                 renderUI();
             } catch (err) {
                 showMessage(`Unable to load ${config.recordLabel || "records"}: ${err.message}`, "error");
@@ -673,7 +689,7 @@ export async function initializeModule(config) {
             };
         });
 
-        records = [...(data || []), ...normalizedChild];
+        records = attachRecordUids([...(data || []), ...normalizedChild]);
         renderUI();
     }
 
@@ -760,8 +776,9 @@ export async function initializeModule(config) {
                 tableBodyEl.innerHTML = `<tr><td colspan="${(config.columns || []).length + 1}" class="empty">No records found.</td></tr>`;
             } else {
                 const pk = getPKColumn();
-                tableBodyEl.innerHTML = filtered.map(row => {
-                    const rowId = row[pk] || row.id;
+                tableBodyEl.innerHTML = filtered.map((row, idx) => {
+                    const rowId = row[pk] ?? row.id ?? "";
+                    const uid = row._uid || getRecordUniqueKey(row, idx);
                     const colsHtml = (config.columns || []).map(c => {
                         let val;
                         if (c.render) {
@@ -791,13 +808,13 @@ export async function initializeModule(config) {
                     return `<tr>
                         ${colsHtml}
                         <td class="module-actions-cell">
-    <button type="button" class="module-action-btn view" data-id="${rowId}" title="View" aria-label="View">
+    <button type="button" class="module-action-btn view" data-uid="${escapeHTML(uid)}" data-id="${escapeHTML(rowId)}" title="View" aria-label="View">
         <i data-lucide="eye"></i>
     </button>
-    ${canEdit ? `<button type="button" class="module-action-btn edit" data-id="${rowId}" title="Edit" aria-label="Edit">
+    ${canEdit ? `<button type="button" class="module-action-btn edit" data-uid="${escapeHTML(uid)}" data-id="${escapeHTML(rowId)}" title="Edit" aria-label="Edit">
         <i data-lucide="pencil"></i>
     </button>` : ""}
-    ${canToggle ? `<button class="module-action-btn toggle" data-id="${rowId}" data-status="${row.status}">${row.status === "Active" ? "Deactivate" : "Activate"}</button>` : ""}
+    ${canToggle ? `<button class="module-action-btn toggle" data-uid="${escapeHTML(uid)}" data-id="${escapeHTML(rowId)}" data-status="${escapeHTML(row.status)}">${row.status === "Active" ? "Deactivate" : "Activate"}</button>` : ""}
 </td>
                     </tr>`;
                 }).join("");
@@ -923,8 +940,11 @@ export async function initializeModule(config) {
             const btn = e.target.closest("button");
             if (!btn) return;
             const pk = getPKColumn();
+            const uid = btn.getAttribute("data-uid");
             const id = btn.getAttribute("data-id");
-            const record = records.find(r => String(r[pk] || r.id) === String(id));
+            const record =
+                (uid ? records.find(r => r._uid === uid) : null) ||
+                records.find(r => String(r[pk] ?? r.id) === String(id));
 
             if (btn.classList.contains("view") && record) {
                 modalTitle.textContent = `${config.singular || "Record"} Details`;

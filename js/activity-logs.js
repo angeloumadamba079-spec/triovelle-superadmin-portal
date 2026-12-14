@@ -27,17 +27,33 @@ const orgIdByName = new Map();
     }
 });
 
+const GENERIC_ACTOR_LABELS = new Set([
+    "system",
+    "admin",
+    "super admin",
+    "sariwa admin",
+    "sariwa seafoods admin",
+    "kantobites admin",
+    "kanto bites admin",
+    "glowelle admin"
+]);
+
 function resolveChildAdminName(row) {
-    const explicit = row.user_name || row.actor_name || row.actor_email;
-    if (explicit && String(explicit).trim() && String(explicit).trim().toLowerCase() !== "system") {
-        return String(explicit).trim();
+    const explicit = String(row.user_name || row.actor_name || row.actor_email || "").trim();
+    const isGeneric = !explicit || GENERIC_ACTOR_LABELS.has(explicit.toLowerCase());
+
+    if (!isGeneric) {
+        return explicit;
     }
+
     const matchedOrgId =
         row.org_id ||
         orgIdByName.get(String(row.org_name || "").toLowerCase());
+
     if (matchedOrgId && adminNameByOrgId.has(String(matchedOrgId))) {
         return adminNameByOrgId.get(String(matchedOrgId));
     }
+
     return explicit || "System";
 }
 
@@ -78,14 +94,24 @@ await initializeModule({
         const rawChild = await fetchChild(["activity_logs", "audit_logs"], "*");
         const normalizedChild = (rawChild || []).map(row => {
             const loggedAt = row.logged_at || row.created_at || null;
+            const resolvedOrgId = resolveOrgIdFromRow(row);
+            const resolvedRow = { ...row, org_id: resolvedOrgId };
+            const actionLabel = row.action || row.activity_type || row.event_type || "Event";
+            const moduleLabel = row.module || row.table_name || row.entity_type || "System";
+            const readableAction = String(actionLabel)
+                .replace(/_/g, " ")
+                .replace(/\b\w/g, ch => ch.toUpperCase());
+            const autoDetails = moduleLabel && moduleLabel !== "System"
+                ? `${readableAction} (${moduleLabel})`
+                : readableAction;
+
             return {
-                ...row,
+                ...resolvedRow,
                 log_id: row.log_id || row.id,
-                org_id: resolveOrgIdFromRow(row),
-                actor_name: resolveChildAdminName(row),
-                action: row.action || row.activity_type || row.event_type || "Event",
-                module: row.module || row.table_name || row.entity_type || "System",
-                details: row.details || row.description || row.summary || "—",
+                actor_name: resolveChildAdminName(resolvedRow),
+                action: actionLabel,
+                module: moduleLabel,
+                details: row.details || row.description || row.summary || autoDetails,
                 logged_at: loggedAt,
                 _isChild: true
             };

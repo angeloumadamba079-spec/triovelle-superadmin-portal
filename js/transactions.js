@@ -16,6 +16,31 @@ const formatDateTime = value => {
     return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleString("en-PH");
 };
 
+function extractProductTitle(prod) {
+    if (!prod || typeof prod !== "object") return "";
+
+    const local = typeof prod.local_name === "string" ? prod.local_name.trim() : "";
+    const english = typeof prod.english_name === "string" ? prod.english_name.trim() : "";
+    if (local && english) {
+        return local.toLowerCase() === english.toLowerCase()
+            ? local
+            : `${local} (${english})`;
+    }
+    if (local) return local;
+    if (english) return english;
+
+    return (
+        prod.product_name ||
+        prod.name ||
+        prod.item_name ||
+        prod.seafood_name ||
+        prod.menu_name ||
+        prod.food_name ||
+        prod.title ||
+        ""
+    ).trim();
+}
+
 // 1. Kukunin ang customers, order items, at products mula sa mga child Supabase projects
 const [childCustomersCache, childOrderItemsCache, childProductsCache] = await Promise.all([
     fetchAllChildRecords(["customers", "customer"], "*"),
@@ -49,13 +74,7 @@ for (const cust of childCustomersCache) {
 const childProductNameMap = new Map();
 for (const prod of childProductsCache) {
     if (!prod.org_code) continue;
-    const prodName = (
-        prod.product_name ||
-        prod.name ||
-        prod.item_name ||
-        prod.title ||
-        ""
-    ).trim();
+    const prodName = extractProductTitle(prod);
     if (!prodName) continue;
 
     const ids = [prod.product_id, prod.id].filter(
@@ -188,7 +207,7 @@ function getPurchasedItemsForChildTx(tx) {
             const prodName =
                 item.product_name_snapshot ||
                 item.product_name ||
-                item.products?.product_name ||
+                extractProductTitle(item.products) ||
                 item.name ||
                 prodLookup ||
                 (item.product_id ? `Product #${item.product_id}` : "Product");

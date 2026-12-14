@@ -64,7 +64,8 @@ const ORG_TABLE_ALLOWLIST = {
         "order_details",
         "orders",
         "inventory",
-        "profiles"
+        "profiles",
+        "activity_logs"
     ]),
     KBT: new Set([
         "product",
@@ -73,7 +74,8 @@ const ORG_TABLE_ALLOWLIST = {
         "orders",
         "order_details",
         "payment",
-        "inventory"
+        "inventory",
+        "activity_logs"
     ])
 };
 
